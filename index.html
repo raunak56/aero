@@ -1,0 +1,548 @@
+<!-- auth.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --primary-dark: #357abd;
+            --error: #e74c3c;
+            --success: #2ecc71;
+            --bg-color: #1a1a2e;
+            --card-bg: #16213e;
+            --text-color: #f1f1f1;
+            --input-bg: rgba(255, 255, 255, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .auth-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            transform-style: preserve-3d;
+            transition: var(--transition);
+        }
+
+        .auth-container:hover {
+            transform: translateY(-5px) scale(1.01);
+        }
+
+        .form-container {
+            padding: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .form-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(45deg, #4a90e2, #2ecc71);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            animation: titleFadeIn 1s ease-out;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+            animation: slideIn 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .form-group:nth-child(2) { animation-delay: 0.1s; }
+        .form-group:nth-child(3) { animation-delay: 0.2s; }
+        .form-group:nth-child(4) { animation-delay: 0.3s; }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            background: var(--input-bg);
+            border: none;
+            border-radius: 50px;
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.3);
+        }
+
+        .form-group label {
+            position: absolute;
+            left: 20px;
+            top: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            transition: var(--transition);
+            pointer-events: none;
+        }
+
+        .form-group input:focus + label,
+        .form-group input:not(:placeholder-shown) + label {
+            transform: translateY(-35px) scale(0.9);
+            background: var(--bg-color);
+            padding: 0 10px;
+            color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, var(--primary), #6a11cb);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(45deg, #6a11cb, var(--primary));
+            transition: var(--transition);
+            z-index: -1;
+        }
+
+        .btn:hover:before {
+            width: 100%;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .form-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+            animation: shake 0.5s;
+        }
+
+        .success-message {
+            color: var(--success);
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes titleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Background Animation */
+        .bg-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .bg-animation div {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 15s infinite linear;
+        }
+
+        .bg-animation div:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .bg-animation div:nth-child(2) {
+            width: 500px;
+            height: 500px;
+            bottom: -150px;
+            right: -100px;
+            animation-delay: 5s;
+            animation-duration: 18s;
+        }
+
+        .bg-animation div:nth-child(3) {
+            width: 200px;
+            height: 200px;
+            top: 50%;
+            left: 30%;
+            animation-delay: 10s;
+            animation-duration: 12s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translateY(-50px) rotate(180deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(0) rotate(360deg);
+                opacity: 0.5;
+            }
+        }
+
+        /* Toggle between forms */
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .toggle-forms {
+            text-align: center;
+            margin-top: 20px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .toggle-forms a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .toggle-forms a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <div></div>
+        <div></div>
+        <div></div>
+    </div>
+
+    <!-- Login Form -->
+    <div class="auth-container">
+        <div class="form-container active" id="login-form">
+            <h2 class="form-title">Welcome Back</h2>
+            <div class="success-message" id="signup-success">Account created successfully! Please login.</div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <input type="email" id="login-email" required placeholder=" ">
+                    <label for="login-email">Email</label>
+                    <div class="error-message" id="login-email-error"></div>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="login-password" required placeholder=" ">
+                    <label for="login-password">Password</label>
+                    <div class="error-message" id="login-password-error"></div>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+            <div class="form-footer">
+                Don't have an account? <a href="#" id="show-signup">Sign up</a>
+            </div>
+        </div>
+
+        <!-- Signup Form -->
+        <div class="form-container" id="signup-form">
+            <h2 class="form-title">Create Account</h2>
+            <form id="signupForm">
+                <div class="form-group">
+                    <input type="text" id="signup-name" required placeholder=" ">
+                    <label for="signup-name">Full Name</label>
+                    <div class="error-message" id="signup-name-error"></div>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="signup-email" required placeholder=" ">
+                    <label for="signup-email">Email</label>
+                    <div class="error-message" id="signup-email-error"></div>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="signup-password" required placeholder=" " minlength="6">
+                    <label for="signup-password">Password (min 6 characters)</label>
+                    <div class="error-message" id="signup-password-error"></div>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="signup-confirm-password" required placeholder=" ">
+                    <label for="signup-confirm-password">Confirm Password</label>
+                    <div class="error-message" id="signup-confirm-password-error"></div>
+                </div>
+                <button type="submit" class="btn">Sign Up</button>
+            </form>
+            <div class="form-footer">
+                Already have an account? <a href="#" id="show-login">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+        const loginContainer = document.getElementById('login-form');
+        const signupContainer = document.getElementById('signup-form');
+        const showSignup = document.getElementById('show-signup');
+        const showLogin = document.getElementById('show-login');
+        const signupSuccess = document.getElementById('signup-success');
+
+        // Check if user is already logged in
+        if (localStorage.getItem('isLoggedIn') === 'true') {
+            window.location.href = 'wt.html';
+        }
+
+        // Toggle between login and signup forms
+        showSignup.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginContainer.classList.remove('active');
+            setTimeout(() => {
+                signupContainer.classList.add('active');
+            }, 300);
+        });
+
+        showLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            signupContainer.classList.remove('active');
+            setTimeout(() => {
+                loginContainer.classList.add('active');
+            }, 300);
+        });
+
+        // Show signup success message if redirected from signup
+        if (window.location.search.includes('signup=success')) {
+            signupSuccess.style.display = 'block';
+            setTimeout(() => {
+                signupSuccess.style.display = 'none';
+            }, 5000);
+        }
+
+        // Form validation and submission
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+            return false;
+        }
+
+        function hideError(elementId) {
+            document.getElementById(elementId).style.display = 'none';
+            return true;
+        }
+
+        // Login Form Submission
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            let isValid = true;
+
+            // Simple validation
+            if (!email) {
+                isValid = showError('login-email-error', 'Email is required');
+            } else {
+                hideError('login-email-error');
+            }
+
+            if (!password) {
+                isValid = showError('login-password-error', 'Password is required');
+            } else {
+                hideError('login-password-error');
+            }
+
+            if (isValid) {
+                // Get users from localStorage
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    // Successful login
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    window.location.href = 'wt.html';
+                } else {
+                    showError('login-password-error', 'Invalid email or password');
+                }
+            }
+        });
+
+        // Signup Form Submission
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value.trim();
+            const confirmPassword = document.getElementById('signup-confirm-password').value.trim();
+            let isValid = true;
+
+            // Validation
+            if (!name) {
+                isValid = showError('signup-name-error', 'Name is required');
+            } else {
+                hideError('signup-name-error');
+            }
+
+            if (!email) {
+                isValid = showError('signup-email-error', 'Email is required');
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                isValid = showError('signup-email-error', 'Please enter a valid email');
+            } else {
+                hideError('signup-email-error');
+            }
+
+            if (!password) {
+                isValid = showError('signup-password-error', 'Password is required');
+            } else if (password.length < 6) {
+                isValid = showError('signup-password-error', 'Password must be at least 6 characters');
+            } else {
+                hideError('signup-password-error');
+            }
+
+            if (password !== confirmPassword) {
+                isValid = showError('signup-confirm-password-error', 'Passwords do not match');
+            } else {
+                hideError('signup-confirm-password-error');
+            }
+
+            if (isValid) {
+                // Get existing users
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                
+                // Check if email already exists
+                if (users.some(user => user.email === email)) {
+                    showError('signup-email-error', 'Email already registered');
+                    return;
+                }
+
+                // Add new user
+                const newUser = { name, email, password };
+                users.push(newUser);
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                // Show success message and redirect to login
+                signupSuccess.style.display = 'block';
+                signupForm.reset();
+                
+                setTimeout(() => {
+                    signupContainer.classList.remove('active');
+                    loginContainer.classList.add('active');
+                    signupSuccess.style.display = 'none';
+                }, 2000);
+            }
+        });
+
+        // Add animation to form inputs on focus
+        document.querySelectorAll('input').forEach(input => {
+            // Add focus effect
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'scale(1.02)';
+            });
+            
+            // Remove focus effect
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
